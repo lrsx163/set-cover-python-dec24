@@ -266,6 +266,8 @@ def solve(U, masks):
 
 
 def main():
+    # Spec: one .in file in the input dir, answers one per line in the
+    # matching .out file; -1 where no cover exists.
     in_dir = os.environ.get("MAKEFUN_INPUT_DIR") or "/input"
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     name = None
