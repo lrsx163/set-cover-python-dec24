@@ -26,6 +26,44 @@ How it works, per instance:
   by a packing bound, by the largest subset size, and by a memo of
   failed (uncovered, candidates) states.
 
+## Design notes
+
+Why this shape, rather than a generic branch-and-bound:
+
+- **Masks, not sets.** With at most 40 elements every subset fits in one
+  Python int, so union, difference, coverage tests and population counts
+  are single machine-word-style operations. The whole search state is
+  then just two ints (uncovered elements, candidate subsets), which is
+  also what makes the failed-state memo cheap and exact.
+- **Iterative deepening from a lower bound.** Instead of searching for
+  "the best cover found so far", the solver asks the decision question
+  "is there a cover with k subsets?" for k = lower bound, lower bound
+  + 1, ... The first k that succeeds is provably optimal, and the
+  greedy cover caps how far k ever has to climb. When the lower bound
+  already meets the greedy cover, no search runs at all.
+- **Dual weights are a certificate, not a heuristic.** Any assignment
+  of element weights whose sum over every subset is at most 1 bounds
+  every cover from below by the total weight, because each chosen
+  subset can "pay for" at most 1 of it. So the exponentiated-gradient
+  fit only needs to be good, never exact: feasibility is restored
+  before the bound is used, and a slightly loose bound costs search
+  nodes, never correctness.
+- **Exclusion branching partitions the space.** Branching on the
+  uncovered element with the fewest candidates, the i-th branch takes
+  the i-th candidate and excludes all earlier ones. Every cover has a
+  unique first candidate covering that element, so each cover is
+  explored in exactly one branch — no permutation duplicates, and no
+  cover is lost.
+- **Reductions before search.** Dominated subsets can be swapped for
+  the subset dominating them in any cover, and an essential subset is
+  in every cover, so both reductions preserve the optimum while
+  shrinking the branching factor before the expensive part starts.
+- **Deterministic and dependency-free.** No randomness, no wall-clock
+  cutoffs, no third-party packages: the same input always produces the
+  same answer, which matters when the output is checked exactly.
+  Uncoverable instances (some element in no subset) answer -1 rather
+  than raising, so one bad instance never sinks the batch.
+
 ## Run it
 
 ```sh

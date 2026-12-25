@@ -268,6 +268,10 @@ def solve(U, masks):
 def main():
     # Spec: one .in file in the input dir, answers one per line in the
     # matching .out file; -1 where no cover exists.
+    # Token layout (whitespace-separated ints): instance count T, then
+    # per instance "U M" followed by M subsets, each "k e1 ... ek" with
+    # 0-based element ids in [0, U). Parsing is a single cursor walk
+    # over the token list, so line breaks in the input carry no meaning.
     in_dir = os.environ.get("MAKEFUN_INPUT_DIR") or "/input"
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     name = None
